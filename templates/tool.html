@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ name }} — DevTools</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ── SIDEBAR NAV ─────────────────────────────────────────── -->
+  <nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">⚙ devtools</span>
+      <button id="collapse-btn" class="icon-btn" title="Collapse sidebar">‹</button>
+    </div>
+
+    {% set cats = categories %}
+    {% for category, tool_list in cats.items() %}
+      <div class="nav-category">{{ category }}</div>
+      {% for tool_id, tool in tool_list %}
+        <a href="/{{ tool_id }}"
+           class="nav-item {% if tool_id == active %}active{% endif %}"
+           title="{{ tool.name }}">
+          <span class="nav-icon">{{ tool.icon }}</span>
+          <span class="nav-label">{{ tool.name }}</span>
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────────── -->
+  <div class="main-wrapper">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button id="mobile-menu-btn" class="icon-btn">☰</button>
+      <div class="topbar-title">
+        <span class="tool-icon">{{ icon }}</span>
+        <span>{{ name }}</span>
+      </div>
+      <button id="theme-toggle" class="icon-btn theme-btn" title="Toggle dark mode">🌙</button>
+    </header>
+
+    <!-- Tool area -->
+    <main class="tool-area">
+      <p class="tool-description">{{ description }}</p>
+
+      <div class="io-grid">
+        <!-- INPUTS -->
+        <div class="panel input-panel">
+          <div class="panel-header">Input</div>
+          {% for inp in inputs %}
+            <label class="field-label">{{ inp.label }}</label>
+            {% if inp.type == "textarea" %}
+              <textarea id="input-{{ inp.id }}"
+                        class="field-textarea"
+                        placeholder="{{ inp.placeholder }}"
+                        spellcheck="false"></textarea>
+            {% elif inp.type == "text" %}
+              <input id="input-{{ inp.id }}"
+                     type="text"
+                     class="field-input"
+                     placeholder="{{ inp.placeholder }}" />
+            {% elif inp.type == "select" %}
+              <select id="input-{{ inp.id }}" class="field-select">
+                {% for opt in inp.options %}
+                  <option value="{{ opt.value }}">{{ opt.label }}</option>
+                {% endfor %}
+              </select>
+            {% endif %}
+          {% endfor %}
+
+          <button id="run-btn" class="run-btn">Run →</button>
+        </div>
+
+        <!-- OUTPUT -->
+        <div class="panel output-panel">
+          <div class="panel-header">
+            {{ output_label }}
+            <button id="copy-btn" class="copy-btn" title="Copy output">Copy</button>
+          </div>
+          <{% if output_type == "code" %}pre{% else %}div{% endif %}
+            id="output"
+            class="output-area {% if output_type == 'code' %}output-code{% else %}output-text{% endif %}"
+            ></{% if output_type == "code" %}pre{% else %}div{% endif %}>
+          <div id="error-msg" class="error-msg hidden"></div>
+        </div>
+      </div>
+    </main>
+
+  </div><!-- /main-wrapper -->
+
+  <script>
+    const TOOL_ID = "{{ active }}";
+    const INPUTS  = {{ inputs | tojson }};
+  </script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
